@@ -1,0 +1,1 @@
+const menuButton=document.querySelector(".menu");const nav=document.querySelector(".nav");if(menuButton&&nav){menuButton.addEventListener("click",()=>nav.classList.toggle("open"));}document.querySelectorAll('input[type="date"]').forEach(el=>{if(!el.min)el.min=new Date().toISOString().slice(0,10);});

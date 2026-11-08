@@ -1,0 +1,219 @@
+{% extends "base.html" %}{% block title %}Admin | KV Salon Studio{% endblock %}{% block content %}<section
+                    class="admin-head">
+                    <div><span class="eyebrow">SALON MANAGEMENT</span>
+                                        <h1>Good to see you.</h1>
+                                        <p>Manage bookings, services, and offers. This private area is visible only
+                                                            after admin sign-in.</p>
+                                        <form method="post" action="{{ url_for('admin_test_email') }}"
+                                                            style="margin-top:1rem"><input type="hidden"
+                                                                                name="csrf_token"
+                                                                                value="{{ csrf_token() }}"><button
+                                                                                class="btn outline">Send test email to
+                                                                                owner</button></form>
+                    </div>
+                    <form method="post" action="{{ url_for('admin_logout') }}"><input type="hidden" name="csrf_token"
+                                                            value="{{ csrf_token() }}"><button class="btn outline">Sign
+                                                            out</button></form>
+</section>
+<section class="stats">
+                    <div><small>ALL BOOKINGS</small><b>{{ total }}</b></div>
+                    <div><small>PENDING REQUESTS</small><b>{{ pending }}</b></div>
+                    <div><small>TODAY'S BOOKINGS</small><b>{{ today_count }}</b></div>
+                    <div><small>CONTACT ENQUIRIES</small><b>{{ enquiry_total }}</b></div>
+</section>
+<section class="admin-panel"><span class="eyebrow">APPOINTMENTS</span>
+                    <h2>Recent booking requests</h2>
+                    <div class="table-wrap">
+                                        <table>
+                                                            <thead>
+                                                                                <tr>
+                                                                                                    <th>Customer</th>
+                                                                                                    <th>Service</th>
+                                                                                                    <th>Date & time</th>
+                                                                                                    <th>Mobile</th>
+                                                                                                    <th>WhatsApp</th>
+                                                                                                    <th>Marketing consent
+                                                                                                    </th>
+                                                                                                    <th>Status</th>
+                                                                                                    <th>Update</th>
+                                                                                </tr>
+                                                            </thead>
+                                                            <tbody>{% for b in bookings %}<tr>
+                                                                                                    <td>{{ b.customer_name
+                                                                                                                        }}
+                                                                                                    </td>
+                                                                                                    <td>{{ b.service.name
+                                                                                                                        }}
+                                                                                                    </td>
+                                                                                                    <td>{{ b.appointment_date.strftime('%d
+                                                                                                                        %b
+                                                                                                                        %Y')
+                                                                                                                        }}
+                                                                                                                        ·
+                                                                                                                        {{
+                                                                                                                        b.appointment_time.strftime('%I:%M
+                                                                                                                        %p')
+                                                                                                                        }}
+                                                                                                    </td>
+                                                                                                    <td>{{ b.mobile }}
+                                                                                                    </td>
+                                                                                                    <td><a class="mini" target="_blank" rel="noopener"
+                                                                                                                                            href="https://wa.me/91{{ b.mobile }}?text={{ quote(('Hello, this is KV Salon Studio. Appointment request #' ~ b.id ~ ' for ' ~ b.customer_name ~ ', ' ~ b.service.name ~ ', ' ~ b.appointment_date.strftime('%d %b %Y') ~ ' at ' ~ b.appointment_time.strftime('%I:%M %p') ~ '. Status: ' ~ b.status ~ '.') ) }}">Message</a>
+                                                                                                    </td>
+                                                                                                    <td>{{ "Yes" if b.marketing_consent
+                                                                                                                        else
+                                                                                                                        "No"
+                                                                                                                        }}
+                                                                                                    </td>
+                                                                                                    <td>{{ b.status }}
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                                        <form class="inline" method="post"
+                                                                                                                                            action="{{ url_for('update_booking',booking_id=b.id) }}">
+                                                                                                                                            <input type="hidden" name="csrf_token"
+                                                                                                                                                                value="{{ csrf_token() }}"><select
+                                                                                                                                                                name="status">{%
+                                                                                                                                                                for
+                                                                                                                                                                st
+                                                                                                                                                                in
+                                                                                                                                                                ["Pending","Confirmed","Cancelled","Completed"]
+                                                                                                                                                                %}
+                                                                                                                                                                <option {% if b.status==st
+                                                                                                                                                                                    %}selected{%
+                                                                                                                                                                                    endif
+                                                                                                                                                                                    %}>
+                                                                                                                                                                                    {{
+                                                                                                                                                                                    st
+                                                                                                                                                                                    }}
+                                                                                                                                                                </option>
+                                                                                                                                                                {%
+                                                                                                                                                                endfor
+                                                                                                                                                                %}</select><button
+                                                                                                                                                                class="mini">Save</button>
+                                                                                                                        </form>
+                                                                                                    </td>
+                                                                                </tr>{% else %}<tr>
+                                                                                                    <td colspan="8">No bookings
+                                                                                                                        yet.
+                                                                                                    </td>
+                                                                                </tr>{% endfor %}</tbody>
+                                        </table>
+                    </div>
+</section>
+<section class="admin-panel"><span class="eyebrow">CUSTOMER ENQUIRIES</span>
+                    <h2>Recent contact messages</h2>
+                    <div class="table-wrap">
+                                        <table>
+                                                            <thead>
+                                                                                <tr>
+                                                                                                    <th>Name</th>
+                                                                                                    <th>Mobile</th>
+                                                                                                    <th>Message</th>
+                                                                                                    <th>Received</th>
+                                                                                                    <th>WhatsApp</th>
+                                                                                </tr>
+                                                            </thead>
+                                                            <tbody>{% for e in enquiries %}<tr>
+                                                                                                    <td>{{ e.name }}
+                                                                                                    </td>
+                                                                                                    <td>{{ e.mobile }}
+                                                                                                    </td>
+                                                                                                    <td>{{ e.message }}
+                                                                                                    </td>
+                                                                                                    <td>{{ e.created_at.strftime('%d
+                                                                                                                        %b
+                                                                                                                        %Y,
+                                                                                                                        %I:%M
+                                                                                                                        %p')
+                                                                                                                        }}
+                                                                                                    </td>
+                                                                                                    <td><a class="mini" target="_blank" rel="noopener"
+                                                                                                                                            href="https://wa.me/91{{ e.mobile }}?text={{ quote(('Hello ' ~ e.name ~ ', thank you for contacting KV Salon Studio. Regarding your enquiry: ' ~ e.message)) }}">Reply</a>
+                                                                                                    </td>
+                                                                                </tr>{% else %}<tr>
+                                                                                                    <td colspan="5">No enquiries
+                                                                                                                        yet.
+                                                                                                    </td>
+                                                                                </tr>{% endfor %}</tbody>
+                                        </table>
+                    </div>
+</section>
+<div class="admin-grid">
+                    <section class="admin-panel"><span class="eyebrow">SERVICE MENU</span>
+                                        <h2>Manage services</h2>
+                                        <form class="admin-form" method="post" action="{{ url_for('add_service') }}">
+                                                            <input type="hidden" name="csrf_token"
+                                                                                value="{{ csrf_token() }}"><label>Service
+                                                                                name<input name="name" required
+                                                                                                    maxlength="120"></label><label>Category<input
+                                                                                                    name="category"
+                                                                                                    required
+                                                                                                    maxlength="80"></label><label>Description<input
+                                                                                                    name="description"
+                                                                                                    maxlength="500"></label>
+                                                            <div class="form-row"><label>Price ₹<input name="price" type="number"
+                                                                                                                        min="0"
+                                                                                                                        required></label><label>Duration
+                                                                                                    min<input name="duration_minutes"
+                                                                                                                        type="number"
+                                                                                                                        min="10"
+                                                                                                                        max="600"
+                                                                                                                        value="60"></label>
+                                                            </div><button class="btn dark full">Add service</button>
+                                        </form>{% for s in services %}<div class="list-row"><span>{{ s.name }} · ₹{{
+                                                                                s.price }} · {{ "Active" if s.active
+                                                                                else "Hidden" }}</span>
+                                                            <form method="post"
+                                                                                action="{{ url_for('toggle_service',service_id=s.id) }}">
+                                                                                <input type="hidden" name="csrf_token"
+                                                                                                    value="{{ csrf_token() }}"><button
+                                                                                                    class="mini">{{
+                                                                                                    "Hide" if s.active
+                                                                                                    else "Activate"
+                                                                                                    }}</button></form>
+                                        </div>{% endfor %}
+                    </section>
+                    <section class="admin-panel"><span class="eyebrow">PROMOTIONS</span>
+                                        <h2>Manage offers</h2>
+                                        <form class="admin-form" method="post" action="{{ url_for('add_offer') }}">
+                                                            <input type="hidden" name="csrf_token"
+                                                                                value="{{ csrf_token() }}"><label>Offer
+                                                                                title<input name="title" required
+                                                                                                    maxlength="120"></label><label>Offer
+                                                                                message<textarea name="message" rows="3"
+                                                                                                    required
+                                                                                                    maxlength="500"></textarea></label><button
+                                                                                class="btn dark full">Create
+                                                                                offer</button></form>{% for o in offers
+                                        %}<div class="list-row offer-row">
+                                                            <div><b>{{ o.title }}</b>
+                                                                                <p>{{ o.message }}</p>
+                                                            </div>
+                                                            <div class="row-actions">
+                                                                                <form method="post"
+                                                                                                    action="{{ url_for('toggle_offer',offer_id=o.id) }}">
+                                                                                                    <input type="hidden" name="csrf_token"
+                                                                                                                        value="{{ csrf_token() }}"><button
+                                                                                                                        class="mini">{{
+                                                                                                                        "Deactivate"
+                                                                                                                        if
+                                                                                                                        o.active
+                                                                                                                        else
+                                                                                                                        "Activate"
+                                                                                                                        }}</button>
+                                                                                </form>{% if o.active %}<form
+                                                                                                    method="post"
+                                                                                                    action="{{ url_for('send_offer',offer_id=o.id) }}"
+                                                                                                    onsubmit="return confirm('Send this WhatsApp template to opted-in customers?')">
+                                                                                                    <input type="hidden" name="csrf_token"
+                                                                                                                        value="{{ csrf_token() }}"><button
+                                                                                                                        class="mini gold-mini">Send
+                                                                                                                        offer</button>
+                                                                                </form>{% endif %}
+                                                            </div>
+                                        </div>{% endfor %}<p class="fine">WhatsApp sending requires Meta API credentials
+                                                            and an approved template. Only customers who opted in are
+                                                            included. This is manual sending, not a recurring scheduler.
+                                        </p>
+                    </section>
+</div>{% endblock %}
